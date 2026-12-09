@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: qalakitaphana
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/catalog
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: qalakitaphana-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: STAFF_PASSWORD
+        sync: false
+      - key: READER_PASSWORD
+        generateValue: true
+
+databases:
+  - name: qalakitaphana-db
+    plan: free
+    region: frankfurt
+    databaseName: city_library
+    postgresMajorVersion: "16"
+    ipAllowList: []
