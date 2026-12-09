@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  READER
+  LIBRARIAN
+}
+
+enum LoanStatus {
+  RESERVED
+  ISSUED
+  RETURNED
+  CANCELLED
+}
+
+model User {
+  id           String @id @default(cuid())
+  name         String
+  email        String @unique
+  cardNumber   String? @unique
+  passwordHash String
+  role         Role
+  loans        Loan[]
+  @@map("Users")
+}
+
+model Book {
+  id       String @id @default(cuid())
+  title    String
+  author   String
+  category String
+  isbn     String @unique
+  copies   BookCopy[]
+  @@map("Books")
+}
+
+model Branch {
+  id      String @id @default(cuid())
+  name    String
+  address String
+  copies  BookCopy[]
+  @@map("Branches")
+}
+
+model BookCopy {
+  id        String @id @default(cuid())
+  inventory String @unique
+  bookId    String
+  branchId  String
+  book      Book @relation(fields: [bookId], references: [id])
+  branch    Branch @relation(fields: [branchId], references: [id])
+  loans     Loan[]
+  @@index([bookId, branchId])
+  @@map("BookCopies")
+}
+
+model Loan {
+  id          String @id @default(cuid())
+  userId      String
+  copyId      String
+  status      LoanStatus @default(RESERVED)
+  reservedAt  DateTime @default(now())
+  issuedAt    DateTime?
+  dueAt       DateTime?
+  returnedAt  DateTime?
+  fine        Int @default(0)
+  user        User @relation(fields: [userId], references: [id])
+  copy        BookCopy @relation(fields: [copyId], references: [id])
+  @@index([userId, status])
+  @@map("Loans")
+}

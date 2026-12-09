@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: library_local
+      POSTGRES_DB: city_library
+    volumes:
+      - library_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U library -d city_library"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://library:library_local@db:5432/city_library?schema=public
+      TZ: Asia/Almaty
+      READER_PASSWORD: "${READER_PASSWORD:-Reader2026!}"
+      STAFF_PASSWORD: "${STAFF_PASSWORD:-Staff2026!}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASS: "${SMTP_PASS:-}"
+      MAIL_FROM: "${MAIL_FROM:-}"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  library_data:

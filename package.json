@@ -1,0 +1,20 @@
+{
+  "name": "qala-kitaphana",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "node server.js",
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "express": "4.21.2",
+    "nodemailer": "10.6.3",
+    "prisma": "6.19.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "vite": "6.3.6"
+  }
+}
